@@ -110,6 +110,24 @@
 
 ---
 
+### collect-ths-posts
+
+**功能说明：** 采集同花顺投顾社区（t.10jqka.com.cn）某个博主的全部历史文本帖，整理成结构化数据集。网页版主页只能看到 10 条、无法翻页，本 skill 改走 legacy 接口，用 `pid` 游标往回翻，能翻到最早的帖子。
+
+**核心功能：**
+- **定位博主** - 用 user_code 直接查；只有昵称或 App 截图时，从搜索引擎收录的话题页反查 uid
+- **全量采集** - 无头 Chrome 在同花顺同源页面里 fetch（裸 curl 会 403），自动翻页并补齐转发数
+- **格式化交付** - 输出 posts.json / posts.csv / posts.md / 按年拆分 / README
+- **完整性校验** - 用话题页这条独立链路复核，检查有没有漏帖
+- **删帖判定** - 对比两次采集的 id，缺失帖定点回捞并做阳性对照，被删帖全文存档
+- **配图下载** - 批量下载帖子配图，按日期筛选，可增量
+
+**依赖：** 本机 Chrome / Chromium / Edge、Node.js + 全局 npm 包 `ws`、Python 3。全程只读，不登录。
+
+**详细信息：** 查看 [collect-ths-posts/SKILL.md](./collect-ths-posts/SKILL.md)
+
+---
+
 ## 使用说明
 
 每个 skill 都包含详细的文档和示例。在需要使用特定功能时，可以引用对应的 skill 来获取专业的指导和自动化流程。
@@ -131,9 +149,14 @@ claude_skills/
 ├── skill-docs/            # Skill 分析工具
 │   ├── SKILL.md           # Skill 详细文档
 │   └── references/        # 参考文档
-└── novel-fanfiction/      # 小说二创 skill
+├── novel-fanfiction/      # 小说二创 skill
+│   ├── SKILL.md           # Skill 详细文档
+│   └── references/        # 参考文档
+│       ├── WRITING_STYLES.md    # 写作风格参考
+│       └── POV_GUIDE.md         # 叙事视角指南
+└── collect-ths-posts/     # 同花顺博主帖子采集 skill
     ├── SKILL.md           # Skill 详细文档
-    └── references/        # 参考文档
-        ├── WRITING_STYLES.md    # 写作风格参考
-        └── POV_GUIDE.md         # 叙事视角指南
+    ├── references/
+    │   └── api-notes.md   # 接口速查与已证伪的死路
+    └── scripts/           # 定位 / 采集 / 格式化 / 校验 / 删帖判定 / 配图下载
 ```
